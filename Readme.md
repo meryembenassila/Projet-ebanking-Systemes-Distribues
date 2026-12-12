@@ -108,3 +108,15 @@
 ![img_53.png](img_53.png)
 ![img_54.png](img_54.png)
 ![img_55.png](img_55.png)
+
+## credit service
+![img_57.png](img_57.png)
+
+| Méthode HTTP | Endpoint | Paramètres | Description |
+|---|---|---|---|
+| `POST` | `/api/credits` | `amount`, `duration`, `clientId`, `channel` | Créer une nouvelle demande de crédit avec le statut initial `EN_ATTENTE`. |
+| `GET` | `/api/credits` | Aucun | Récupérer la liste de toutes les demandes de crédit. |
+| `GET` | `/api/credits/client/{clientId}` | `clientId` | Récupérer toutes les demandes de crédit d'un client spécifique. |
+| `GET` | `/api/credits/{reference}` | `reference` | Récupérer les détails d'une demande à partir de sa référence unique. |
+| `PUT` | `/api/credits/{reference}/decision` | `reference`, `status`, `motif` | Accepter ou refuser une demande de crédit en enregistrant le motif et la date de décision. |
+
