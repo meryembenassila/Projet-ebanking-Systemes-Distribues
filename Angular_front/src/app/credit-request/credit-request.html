@@ -1,0 +1,247 @@
+
+<div class="container py-5">
+
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+
+      <div class="card border-0 shadow-sm">
+
+        <div class="card-body p-4 p-md-5">
+
+          <!-- Titre -->
+          <div class="mb-4">
+            <h4 class="fw-semibold text-primary mb-2">
+              Demande de crédit
+            </h4>
+            <p class="text-muted small mb-0">
+              Remplissez les informations pour soumettre
+              votre demande.
+            </p>
+          </div>
+
+          <!-- Résultat après confirmation -->
+          @if (creditResponse) {
+
+            <div class="text-center py-3">
+
+              <div class="mb-3">
+                <span class="badge rounded-pill text-bg-success px-3 py-2">
+                  Demande enregistrée
+                </span>
+              </div>
+
+              <h5 class="fw-semibold mb-2">
+                Votre demande a bien été envoyée.
+              </h5>
+
+              <p class="text-muted small mb-4">
+                Elle est actuellement en attente de traitement
+                par un conseiller.
+              </p>
+
+              <div class="bg-light rounded p-3 text-start">
+
+                <div class="mb-3">
+                  <small class="text-muted d-block">Référence</small>
+                  <span class="fw-semibold">
+                    {{ creditResponse.reference }}
+                  </span>
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-between mb-3">
+                  <span class="text-muted">Montant</span>
+                  <span class="fw-semibold">
+                    {{ creditResponse.amount | number }} DH
+                  </span>
+                </div>
+
+                <div class="d-flex justify-content-between mb-3">
+                  <span class="text-muted">Durée</span>
+                  <span class="fw-semibold">
+                    {{ creditResponse.duration }} mois
+                  </span>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                  <span class="text-muted">Statut</span>
+                  <span class="badge text-bg-warning">
+                    {{ creditResponse.status }}
+                  </span>
+                </div>
+
+              </div>
+
+              <button
+                type="button"
+                class="btn btn-primary w-100 mt-4"
+                (click)="newRequest()">
+                Nouvelle demande
+              </button>
+
+            </div>
+
+          } @else {
+
+            <!-- Formulaire -->
+            @if (!showConfirmation) {
+
+              <form
+                [formGroup]="creditForm"
+                (ngSubmit)="verifyRequest()">
+
+                <div class="mb-4">
+
+                  <label class="form-label fw-medium">
+                    Montant souhaité (DH)
+                  </label>
+
+                  <input
+                    type="number"
+                    class="form-control"
+                    formControlName="amount"
+                    placeholder="Exemple : 50000"
+                    min="1">
+
+                  @if (
+                    creditForm.get('amount')?.touched &&
+                    creditForm.get('amount')?.invalid
+                    ) {
+                    <small class="text-danger">
+                      @if (creditForm.get('amount')?.hasError('required')) {
+                        Le montant est obligatoire.
+                      }
+                      @if (creditForm.get('amount')?.hasError('min')) {
+                        Le montant doit être supérieur à zéro.
+                      }
+                    </small>
+                  }
+
+                </div>
+
+                <div class="mb-4">
+
+                  <label class="form-label fw-medium">
+                    Durée de remboursement (mois)
+                  </label>
+
+                  <input
+                    type="number"
+                    class="form-control"
+                    formControlName="duration"
+                    placeholder="Exemple : 24"
+                    min="1"
+                    max="360">
+
+                  @if (
+                    creditForm.get('duration')?.touched &&
+                    creditForm.get('duration')?.invalid
+                    ) {
+                    <small class="text-danger">
+                      Veuillez saisir une durée entre 1 et 360 mois.
+                    </small>
+                  }
+
+                </div>
+
+                @if (errorMessage) {
+                  <div class="alert alert-danger small">
+                    {{ errorMessage }}
+                  </div>
+                }
+
+                <button
+                  type="submit"
+                  class="btn btn-primary w-100"
+                  [disabled]="loading">
+                  Vérifier ma demande
+                </button>
+
+              </form>
+
+            } @else {
+
+              <!-- Confirmation -->
+              <div>
+
+                <h5 class="fw-semibold mb-2">
+                  Vérification de votre demande
+                </h5>
+
+                <p class="text-muted small mb-4">
+                  Vérifiez les informations avant de confirmer.
+                </p>
+
+                <div class="bg-light rounded p-3 mb-4">
+
+                  <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Montant</span>
+                    <strong>
+                      {{ creditForm.value.amount | number }} DH
+                    </strong>
+                  </div>
+
+                  <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Durée</span>
+                    <strong>
+                      {{ creditForm.value.duration }} mois
+                    </strong>
+                  </div>
+
+                  <div class="d-flex justify-content-between">
+                    <span class="text-muted">Canal</span>
+                    <strong>Angular</strong>
+                  </div>
+
+                </div>
+
+                @if (errorMessage) {
+                  <div class="alert alert-danger small">
+                    {{ errorMessage }}
+                  </div>
+                }
+
+                <div class="d-flex gap-2">
+
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary w-50"
+                    (click)="cancelConfirmation()"
+                    [disabled]="loading">
+                    Modifier
+                  </button>
+
+                  <button
+                    type="button"
+                    class="btn btn-primary w-50"
+                    (click)="confirmRequest()"
+                    [disabled]="loading">
+
+                    @if (loading) {
+                      Envoi...
+                    } @else {
+                      Confirmer
+                    }
+
+                  </button>
+
+                </div>
+
+              </div>
+
+            }
+
+          }
+
+        </div>
+      </div>
+
+      <p class="text-center text-muted small mt-3">
+        Vos informations seront transmises de manière sécurisée.
+      </p>
+
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,271 @@
+
+<div class="container py-5">
+
+  <!-- En-tête -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-5">
+
+    <div>
+      <h3 class="fw-semibold text-primary mb-2">
+        Mes demandes
+      </h3>
+
+      <p class="text-muted mb-0">
+        Retrouvez et suivez vos demandes de crédit.
+      </p>
+    </div>
+
+    <a
+      routerLink="/credits/new"
+      class="btn btn-primary px-4 py-2 rounded-3">
+      <i class="bi bi-plus-lg me-2"></i>
+      Nouvelle demande
+    </a>
+
+  </div>
+
+  <!-- Chargement -->
+  @if (loading) {
+
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-body text-center py-5">
+
+        <div class="spinner-border spinner-border-sm text-primary"></div>
+
+        <p class="text-muted mt-3 mb-0">
+          Chargement de vos demandes...
+        </p>
+
+      </div>
+    </div>
+
+  }
+
+  <!-- Erreur -->
+  @if (errorMessage) {
+
+    <div class="alert alert-light border rounded-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+
+      <span class="text-danger">
+        {{ errorMessage }}
+      </span>
+
+      <button
+        class="btn btn-outline-secondary btn-sm rounded-3"
+        (click)="loadMyRequests()">
+        Réessayer
+      </button>
+
+    </div>
+
+  }
+
+  <!-- Liste des demandes -->
+  @if (!loading && !errorMessage) {
+
+    @if (requests.length > 0) {
+
+      <!-- Nombre de demandes -->
+      <div class="row g-3 mb-4">
+
+        <!-- Total -->
+        <div class="col-sm-6 col-md-4">
+          <div class="card border-0 shadow-sm rounded-4 h-100">
+
+            <div class="card-body p-4">
+
+              <p class="text-muted small mb-2">
+                Total des demandes
+              </p>
+
+              <h3 class="fw-semibold text-primary mb-0">
+                {{ requests.length }}
+              </h3>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- En attente -->
+        <div class="col-sm-6 col-md-4">
+          <div class="card border-0 shadow-sm rounded-4 h-100">
+
+            <div class="card-body p-4">
+
+              <p class="text-muted small mb-2">
+                En attente
+              </p>
+
+              <h3 class="fw-semibold mb-0">
+                {{ requests.filter(r => r.status === 'EN_ATTENTE').length }}
+              </h3>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Acceptées -->
+        <div class="col-sm-6 col-md-4">
+          <div class="card border-0 shadow-sm rounded-4 h-100">
+
+            <div class="card-body p-4">
+
+              <p class="text-muted small mb-2">
+                Acceptées
+              </p>
+
+              <h3 class="fw-semibold mb-0">
+                {{ requests.filter(r => r.status === 'ACCEPTEE').length }}
+              </h3>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Tableau -->
+      <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-body p-0">
+
+          <!-- En-tête -->
+          <div class="d-flex justify-content-between align-items-center p-4">
+
+            <div>
+              <h5 class="fw-semibold text-primary mb-1">
+                Historique des demandes
+              </h5>
+
+              <p class="text-muted small mb-0">
+                Consultez les informations de vos demandes.
+              </p>
+            </div>
+
+            <span class="badge bg-light text-secondary border rounded-pill px-3 py-2">
+              {{ requests.length }} demande(s)
+            </span>
+
+          </div>
+
+          <div class="table-responsive">
+
+            <table class="table align-middle mb-0">
+
+              <!-- Colonnes -->
+              <thead class="bank-table-header">
+
+              <tr>
+                <th class="ps-4 py-3 small fw-medium">Référence</th>
+                <th class="py-3 small fw-medium">Montant</th>
+                <th class="py-3 small fw-medium">Durée</th>
+                <th class="py-3 small fw-medium">Date</th>
+                <th class="py-3 small fw-medium">Canal</th>
+                <th class="py-3 small fw-medium">Statut</th>
+                <th class="pe-4 py-3 small fw-medium">Motif</th>
+              </tr>
+
+              </thead>
+
+              <tbody>
+
+                @for (request of requests; track request.id) {
+
+                  <tr>
+
+                    <!-- Référence -->
+                    <td class="ps-4 py-3">
+                      <span class="fw-medium text-primary">
+                        {{ request.reference }}
+                      </span>
+                    </td>
+
+                    <!-- Montant -->
+                    <td class="py-3">
+                      <span class="fw-semibold">
+                        {{ request.amount | number:'1.0-2' }} DH
+                      </span>
+                    </td>
+
+                    <!-- Durée -->
+                    <td class="py-3 text-muted">
+                      {{ request.duration }} mois
+                    </td>
+
+                    <!-- Date -->
+                    <td class="py-3 text-muted">
+                      {{ request.submissionDate
+                      ? (request.submissionDate | date:'dd/MM/yyyy')
+                      : '-' }}
+                    </td>
+
+                    <!-- Canal -->
+                    <td class="py-3">
+                      <span class="text-muted small">
+                        {{ request.channel }}
+                      </span>
+                    </td>
+
+                    <!-- Statut -->
+                    <td class="py-3">
+                      <span
+                        class="badge rounded-pill px-3 py-2"
+                        [ngClass]="getStatusClass(request.status)">
+                        {{ request.status }}
+                      </span>
+                    </td>
+
+                    <!-- Motif -->
+                    <td class="pe-4 py-3 text-muted small">
+                      {{ request.motif || '-' }}
+                    </td>
+
+                  </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+      </div>
+
+    } @else {
+
+      <!-- État vide -->
+      <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-body text-center py-5 px-4">
+
+          <div class="mb-3">
+            <i
+              class="bi bi-file-earmark-text text-primary"
+              style="font-size: 2.5rem;">
+            </i>
+          </div>
+
+          <h5 class="fw-semibold mb-2">
+            Aucune demande pour le moment
+          </h5>
+
+          <p class="text-muted mb-4">
+            Vous n'avez pas encore effectué de demande de crédit.
+            Commencez dès maintenant.
+          </p>
+
+          <a
+            routerLink="/credits/new"
+            class="btn btn-primary px-4 rounded-3">
+            Créer une demande
+          </a>
+
+        </div>
+      </div>
+
+    }
+
+  }
+
+</div>
