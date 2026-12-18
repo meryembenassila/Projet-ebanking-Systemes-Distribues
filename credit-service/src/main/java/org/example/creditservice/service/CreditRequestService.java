@@ -14,8 +14,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -141,5 +144,129 @@ public class CreditRequestService {
         request.setDecisionDate(LocalDateTime.now());
 
         return creditRequestRepository.save(request);
+    }
+
+
+    public Map<String, Object> getDashboardStatistics(
+            LocalDate startDate,
+            LocalDate endDate) {
+
+        List<CreditRequest> requests;
+
+        // Récupérer toutes les demandes ou filtrer par période
+        if (startDate == null && endDate == null) {
+
+            requests = creditRequestRepository.findAll();
+
+        } else {
+
+            if (startDate == null || endDate == null) {
+                throw new IllegalArgumentException(
+                        "Les deux dates sont obligatoires."
+                );
+            }
+
+            if (endDate.isBefore(startDate)) {
+                throw new IllegalArgumentException(
+                        "La date de fin doit être supérieure à la date de début."
+                );
+            }
+
+            LocalDateTime start = startDate.atStartOfDay();
+
+            // Inclure toute la journée de fin
+            LocalDateTime end = endDate.plusDays(1).atStartOfDay();
+
+            requests = creditRequestRepository.findBySubmissionDateBetween(
+                    start,
+                    end.minusNanos(1)
+            );
+        }
+
+        // Compter les demandes selon leur statut
+        long pendingRequests = requests.stream()
+                .filter(r -> r.getStatus() == CreditStatus.EN_ATTENTE)
+                .count();
+
+        long acceptedRequests = requests.stream()
+                .filter(r -> r.getStatus() == CreditStatus.ACCEPTEE)
+                .count();
+
+        long refusedRequests = requests.stream()
+                .filter(r -> r.getStatus() == CreditStatus.REFUSEE)
+                .count();
+
+
+
+        System.out.println("\n========== DEBUG DASHBOARD ==========");
+
+        System.out.println("Nombre total de demandes : " + requests.size());
+
+        for (CreditRequest r : requests) {
+
+            System.out.println("\nRéférence : " + r.getReference());
+            System.out.println("Statut : " + r.getStatus());
+            System.out.println("Date dépôt : " + r.getSubmissionDate());
+            System.out.println("Date décision : " + r.getDecisionDate());
+
+            if (r.getSubmissionDate() != null &&
+                    r.getDecisionDate() != null) {
+
+                java.time.Duration duration =
+                        java.time.Duration.between(
+                                r.getSubmissionDate(),
+                                r.getDecisionDate()
+                        );
+
+                System.out.println("Durée en secondes : " + duration.getSeconds());
+                System.out.println("Durée en minutes : " + duration.toMinutes());
+                System.out.println("Durée en heures : " + duration.toHours());
+                System.out.println("Durée en jours : " + duration.toMinutes() / 1440.0);
+
+            } else {
+                System.out.println("ERREUR : Une des deux dates est NULL !");
+            }
+        }
+
+        System.out.println("\n========== FIN DEBUG ==========\n");
+        // Calculer le délai moyen uniquement pour les demandes traitées
+        double averageDecisionTimeDays = requests.stream()
+
+                .filter(r ->
+                        (r.getStatus() == CreditStatus.ACCEPTEE ||
+                                r.getStatus() == CreditStatus.REFUSEE)
+                                && r.getSubmissionDate() != null
+                                && r.getDecisionDate() != null
+                )
+
+                .mapToLong(r ->
+                        java.time.Duration.between(
+                                r.getSubmissionDate(),
+                                r.getDecisionDate()
+                        ).getSeconds()
+                )
+
+                .average()
+
+                .orElse(0.0) / 86400.0;
+        System.out.println("Délai moyen en jours avant arrondi : "
+                + averageDecisionTimeDays);
+
+        System.out.println("Délai moyen en jours après arrondi : "
+                + Math.round(averageDecisionTimeDays * 100.0) / 100.0);
+
+        // Retourner les statistiques
+        Map<String, Object> statistics = new HashMap<>();
+
+        statistics.put("pendingRequests", pendingRequests);
+        statistics.put("acceptedRequests", acceptedRequests);
+        statistics.put("refusedRequests", refusedRequests);
+
+        statistics.put(
+                "averageDecisionTimeDays",
+                Math.round(averageDecisionTimeDays * 100.0) / 100.0
+        );
+
+        return statistics;
     }
 }

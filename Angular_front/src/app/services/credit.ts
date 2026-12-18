@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { CreditRequest } from '../../model/credit.model';
+import { CreditRequest, DashboardStatistics } from '../../model/credit.model';
 import { HttpClient, HttpParams } from "@angular/common/http";
 import { Observable } from "rxjs";
 
@@ -63,6 +63,26 @@ export class CreditService {
     return this.http.put<CreditRequest>(
       `${this.apiUrl}/${reference}/decision`,
       null,
+      { params }
+    );
+  }
+
+
+  getDashboardStatistics(
+    startDate?: string,
+    endDate?: string
+  ): Observable<DashboardStatistics> {
+
+    let params = new HttpParams();
+
+    if (startDate && endDate) {
+      params = params
+        .set('startDate', startDate)
+        .set('endDate', endDate);
+    }
+
+    return this.http.get<DashboardStatistics>(
+      `${this.apiUrl}/dashboard`,
       { params }
     );
   }

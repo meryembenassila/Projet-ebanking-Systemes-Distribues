@@ -6,10 +6,13 @@ import org.example.creditservice.entités.CreditRequest;
 import org.example.creditservice.enums.CreditChannel;
 import org.example.creditservice.enums.CreditStatus;
 import org.example.creditservice.service.CreditRequestService;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/credits")
@@ -62,5 +65,23 @@ public class CreditRequestRestController {
 
         return creditRequestService.makeDecision(
                 reference, status, motif);
+    }
+
+    // Tableau de bord conseiller
+    @GetMapping("/dashboard")
+    public Map<String, Object> getDashboardStatistics(
+
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate startDate,
+
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate endDate) {
+
+        return creditRequestService.getDashboardStatistics(
+                startDate,
+                endDate
+        );
     }
 }

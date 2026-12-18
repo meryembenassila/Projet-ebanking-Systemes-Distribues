@@ -65,25 +65,6 @@ export class AllRequests implements OnInit {
     });
   }
 
-  // Statistiques
-
-  get pendingRequests(): number {
-    return this.requests.filter(
-      request => request.status === 'EN_ATTENTE'
-    ).length;
-  }
-
-  get acceptedRequests(): number {
-    return this.requests.filter(
-      request => request.status === 'ACCEPTEE'
-    ).length;
-  }
-
-  get refusedRequests(): number {
-    return this.requests.filter(
-      request => request.status === 'REFUSEE'
-    ).length;
-  }
 
   // Couleur du statut
   getStatusClass(status?: string): string {

@@ -1,0 +1,203 @@
+
+<div class="container py-5">
+
+  <!-- En-tête -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h3 class="fw-semibold text-dark mb-1">Tableau de bord</h3>
+      <p class="text-muted mb-0">
+        Vue globale des demandes de crédit
+      </p>
+    </div>
+
+    <button
+      class="btn btn-primary rounded-3 px-4"
+      (click)="loadDashboard()"
+      [disabled]="loading">
+      <i class="bi bi-arrow-clockwise me-2"></i>
+      Actualiser
+    </button>
+  </div>
+
+  <!-- Filtre par période -->
+  <div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-4">
+
+      <h6 class="fw-semibold text-dark mb-3">
+        <i class="bi bi-calendar3 me-2 text-primary"></i>
+        Filtrer par période de dépôt
+      </h6>
+
+      <div class="row g-3 align-items-end">
+
+        <div class="col-md-4">
+          <label for="startDate" class="form-label text-muted small">
+            Date de début
+          </label>
+          <input
+            type="date"
+            id="startDate"
+            class="form-control rounded-3"
+            [(ngModel)]="startDate">
+        </div>
+
+        <div class="col-md-4">
+          <label for="endDate" class="form-label text-muted small">
+            Date de fin
+          </label>
+          <input
+            type="date"
+            id="endDate"
+            class="form-control rounded-3"
+            [(ngModel)]="endDate">
+        </div>
+
+        <div class="col-md-4 d-flex gap-2">
+          <button
+            class="btn btn-primary rounded-3 flex-grow-1"
+            (click)="applyFilter()"
+            [disabled]="loading">
+            <i class="bi bi-funnel me-1"></i>
+            Filtrer
+          </button>
+
+          <button
+            class="btn btn-light border rounded-3"
+            (click)="resetFilter()"
+            [disabled]="loading">
+            Réinitialiser
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Message d'erreur -->
+  <div *ngIf="errorMessage"
+       class="alert alert-danger border-0 rounded-3">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Chargement -->
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p class="text-muted mt-2 mb-0">Chargement des statistiques...</p>
+  </div>
+
+  <!-- Statistiques -->
+  <div *ngIf="!loading">
+
+    <div class="row g-3">
+
+      <!-- En attente -->
+      <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="text-muted small fw-medium">En attente</span>
+              <div class="rounded-3 bg-warning bg-opacity-10 p-2">
+                <i class="bi bi-hourglass-split text-warning fs-5"></i>
+              </div>
+            </div>
+
+            <h2 class="fw-semibold text-dark mb-1">
+              {{ statistics.pendingRequests }}
+            </h2>
+            <p class="text-muted small mb-0">
+              Demandes à traiter
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Acceptées -->
+      <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="text-muted small fw-medium">Acceptées</span>
+              <div class="rounded-3 bg-success bg-opacity-10 p-2">
+                <i class="bi bi-check-circle text-success fs-5"></i>
+              </div>
+            </div>
+
+            <h2 class="fw-semibold text-dark mb-1">
+              {{ statistics.acceptedRequests }}
+            </h2>
+            <p class="text-muted small mb-0">
+              Demandes approuvées
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Refusées -->
+      <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="text-muted small fw-medium">Refusées</span>
+              <div class="rounded-3 bg-danger bg-opacity-10 p-2">
+                <i class="bi bi-x-circle text-danger fs-5"></i>
+              </div>
+            </div>
+
+            <h2 class="fw-semibold text-dark mb-1">
+              {{ statistics.refusedRequests }}
+            </h2>
+            <p class="text-muted small mb-0">
+              Demandes rejetées
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Délai moyen -->
+      <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="text-muted small fw-medium">Délai moyen</span>
+              <div class="rounded-3 bg-primary bg-opacity-10 p-2">
+                <i class="bi bi-clock-history text-primary fs-5"></i>
+              </div>
+            </div>
+
+            <h2 class="fw-semibold text-dark mb-1">
+              {{ statistics.averageDecisionTimeDays }}
+              <span class="fs-6 fw-normal text-muted">jours</span>
+            </h2>
+            <p class="text-muted small mb-0">
+              Traitement des demandes
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Information sur les canaux -->
+    <div class="card border-0 shadow-sm rounded-4 mt-4">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-start gap-3">
+          <div class="rounded-3 bg-primary bg-opacity-10 p-3">
+            <i class="bi bi-info-circle text-primary fs-5"></i>
+          </div>
+
+          <div>
+            <h6 class="fw-semibold text-dark mb-1">
+              Vue consolidée des demandes
+            </h6>
+            <p class="text-muted small mb-0">
+              Les statistiques regroupent toutes les demandes déposées
+              via Angular et Telegram. Le filtre par période concerne
+              la date de dépôt des demandes.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

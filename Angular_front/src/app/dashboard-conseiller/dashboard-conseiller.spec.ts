@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { CreditManagement } from './credit-management';
+import { DashboardConseiller } from './dashboard-conseiller';
 
-describe('CreditManagement', () => {
-  let component: CreditManagement;
-  let fixture: ComponentFixture<CreditManagement>;
+describe('DashboardConseiller', () => {
+  let component: DashboardConseiller;
+  let fixture: ComponentFixture<DashboardConseiller>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CreditManagement],
+      imports: [DashboardConseiller],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(CreditManagement);
+    fixture = TestBed.createComponent(DashboardConseiller);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

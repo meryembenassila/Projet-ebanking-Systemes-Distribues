@@ -11,3 +11,11 @@ export interface CreditRequest {
   submissionDate?: string;
   decisionDate?: string;
 }
+
+
+export interface DashboardStatistics {
+  pendingRequests: number;
+  acceptedRequests: number;
+  refusedRequests: number;
+  averageDecisionTimeDays: number;
+}
