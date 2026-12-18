@@ -46,4 +46,25 @@ export class CreditService {
 
   }
 
+  getAllCreditRequests(): Observable<CreditRequest[]> {
+    return this.http.get<CreditRequest[]>(this.apiUrl);
+  }
+
+  makeDecision(
+    reference: string,
+    status: string,
+    motif: string
+  ): Observable<CreditRequest> {
+
+    const params = new HttpParams()
+      .set('status', status)
+      .set('motif', motif);
+
+    return this.http.put<CreditRequest>(
+      `${this.apiUrl}/${reference}/decision`,
+      null,
+      { params }
+    );
+  }
+
 }

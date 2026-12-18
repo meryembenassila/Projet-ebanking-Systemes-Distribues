@@ -3,6 +3,7 @@ import {Accounts} from './accounts/accounts';
 import {BotUi} from './bot-ui/bot-ui';
 import {CreditRequestComponent} from './credit-request/credit-request';
 import {MyRequests} from './my-requests/my-requests';
+import {AllRequests} from './all-requests/all-requests';
 
 
 export const routes: Routes = [
@@ -15,5 +16,9 @@ export const routes: Routes = [
   {
     path: 'my-requests',
     component: MyRequests
+  },
+  {
+    path: 'conseiller/requests',
+    component: AllRequests
   }
 ];

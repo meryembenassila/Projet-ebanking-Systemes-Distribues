@@ -1,0 +1,609 @@
+
+<div class="container py-5">
+
+  <!-- En-tête -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-5">
+
+    <div>
+      <h3 class="fw-semibold text-primary mb-2">
+        Espace Conseiller
+      </h3>
+
+      <p class="text-muted mb-0">
+        Consultez et gérez l'ensemble des demandes de crédit des clients.
+      </p>
+    </div>
+
+    <button
+      class="btn btn-outline-primary px-4 py-2 rounded-3"
+      (click)="loadAllRequests()"
+      [disabled]="loading">
+
+      <i class="bi bi-arrow-clockwise me-2"></i>
+      Actualiser
+
+    </button>
+
+  </div>
+
+
+  <!-- Chargement -->
+  @if (loading) {
+
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-body text-center py-5">
+
+        <div class="spinner-border spinner-border-sm text-primary"></div>
+
+        <p class="text-muted mt-3 mb-0">
+          Chargement des demandes...
+        </p>
+
+      </div>
+    </div>
+
+  }
+
+
+  <!-- Erreur -->
+  @if (errorMessage) {
+
+    <div class="alert alert-light border rounded-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+
+      <span class="text-danger">
+        {{ errorMessage }}
+      </span>
+
+      <button
+        class="btn btn-outline-secondary btn-sm rounded-3"
+        (click)="loadAllRequests()">
+
+        Réessayer
+
+      </button>
+
+    </div>
+
+  }
+
+
+  <!-- Contenu -->
+  @if (!loading && !errorMessage) {
+
+    <!-- Statistiques -->
+    <div class="row g-3 mb-4">
+
+      <!-- Total -->
+      <div class="col-sm-6 col-md-3">
+
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+          <div class="card-body p-4">
+
+            <p class="text-muted small mb-2">
+              Total des demandes
+            </p>
+
+            <h3 class="fw-semibold text-primary mb-0">
+              {{ requests.length }}
+            </h3>
+
+          </div>
+        </div>
+
+      </div>
+
+
+      <!-- En attente -->
+      <div class="col-sm-6 col-md-3">
+
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+          <div class="card-body p-4">
+
+            <p class="text-muted small mb-2">
+              En attente
+            </p>
+
+            <h3 class="fw-semibold text-warning mb-0">
+              {{ pendingRequests }}
+            </h3>
+
+          </div>
+        </div>
+
+      </div>
+
+
+      <!-- Acceptées -->
+      <div class="col-sm-6 col-md-3">
+
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+          <div class="card-body p-4">
+
+            <p class="text-muted small mb-2">
+              Acceptées
+            </p>
+
+            <h3 class="fw-semibold text-success mb-0">
+              {{ acceptedRequests }}
+            </h3>
+
+          </div>
+        </div>
+
+      </div>
+
+
+      <!-- Refusées -->
+      <div class="col-sm-6 col-md-3">
+
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+          <div class="card-body p-4">
+
+            <p class="text-muted small mb-2">
+              Refusées
+            </p>
+
+            <h3 class="fw-semibold text-danger mb-0">
+              {{ refusedRequests }}
+            </h3>
+
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- Tableau des demandes -->
+    @if (requests.length > 0) {
+
+      <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-body p-0">
+
+          <!-- En-tête du tableau -->
+          <div class="d-flex justify-content-between align-items-center p-4">
+
+            <div>
+              <h5 class="fw-semibold text-primary mb-1">
+                Toutes les demandes
+              </h5>
+
+              <p class="text-muted small mb-0">
+                Gérez les demandes de crédit des clients.
+              </p>
+            </div>
+
+            <span class="badge bg-light text-secondary border rounded-pill px-3 py-2">
+              {{ requests.length }} demande(s)
+            </span>
+
+          </div>
+
+
+          <!-- Tableau -->
+          <div class="table-responsive">
+
+            <table class="table align-middle mb-0">
+
+              <thead class="bank-table-header">
+
+              <tr>
+                <th class="ps-4 py-3 small fw-medium">Référence</th>
+                <th class="py-3 small fw-medium">Client</th>
+                <th class="py-3 small fw-medium">Montant</th>
+                <th class="py-3 small fw-medium">Durée</th>
+                <th class="py-3 small fw-medium">Date</th>
+                <th class="py-3 small fw-medium">Canal</th>
+                <th class="py-3 small fw-medium">Statut</th>
+                <th class="py-3 small fw-medium">Motif</th>
+                <th class="pe-4 py-3 small fw-medium">Actions</th>
+              </tr>
+
+              </thead>
+
+
+              <tbody>
+
+                @for (request of requests; track request.id) {
+
+                  <tr>
+
+                    <!-- Référence -->
+                    <td class="ps-4 py-3">
+
+                      <span class="fw-medium text-primary">
+                        {{ request.reference }}
+                      </span>
+
+                    </td>
+
+
+                    <!-- Client -->
+                    <td class="py-3 text-muted">
+                      {{ request.clientId }}
+                    </td>
+
+
+                    <!-- Montant -->
+                    <td class="py-3">
+
+                      <span class="fw-semibold">
+                        {{ request.amount | number:'1.0-2' }} DH
+                      </span>
+
+                    </td>
+
+
+                    <!-- Durée -->
+                    <td class="py-3 text-muted">
+                      {{ request.duration }} mois
+                    </td>
+
+
+                    <!-- Date -->
+                    <td class="py-3 text-muted">
+
+                      {{ request.submissionDate
+                      ? (request.submissionDate | date:'dd/MM/yyyy')
+                      : '-' }}
+
+                    </td>
+
+
+                    <!-- Canal -->
+                    <td class="py-3">
+
+                      <span class="text-muted small">
+                        {{ request.channel }}
+                      </span>
+
+                    </td>
+
+
+                    <!-- Statut -->
+                    <td class="py-3">
+
+                      <span
+                        class="badge rounded-pill px-3 py-2"
+                        [ngClass]="getStatusClass(request.status)">
+
+                        {{ request.status }}
+
+                      </span>
+
+                    </td>
+
+
+                    <!-- Motif -->
+                    <td class="py-3 text-muted small">
+                      {{ request.motif || '-' }}
+                    </td>
+
+
+                    <!-- Actions -->
+                    <td class="pe-4 py-3">
+
+                      @if (request.status === 'EN_ATTENTE') {
+
+                        <div class="d-flex gap-2">
+
+                          <button
+                            class="btn btn-sm btn-outline-success rounded-3"
+                            (click)="openAcceptModal(request)"
+                            [disabled]="processingReference !== null">
+
+                            <i class="bi bi-check-circle me-1"></i>
+                            Accepter
+
+                          </button>
+
+
+                          <button
+                            class="btn btn-sm btn-outline-danger rounded-3"
+                            (click)="openRefusalModal(request)"
+                            [disabled]="processingReference !== null">
+
+                            <i class="bi bi-x-circle me-1"></i>
+                            Refuser
+
+                          </button>
+
+                        </div>
+
+                      }
+
+                      @else if (request.status === 'ACCEPTEE') {
+
+                        <span class="text-success small">
+
+                          <i class="bi bi-check-circle-fill me-1"></i>
+                          Traitée
+
+                        </span>
+
+                      }
+
+                      @else if (request.status === 'REFUSEE') {
+
+                        <span class="text-danger small">
+
+                          <i class="bi bi-x-circle-fill me-1"></i>
+                          Traitée
+
+                        </span>
+
+                      }
+
+                    </td>
+
+                  </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    }
+
+    @else {
+
+      <!-- Aucune demande -->
+      <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-body text-center py-5 px-4">
+
+          <i class="bi bi-inbox text-primary fs-1 mb-3"></i>
+
+          <h5 class="fw-semibold mb-2">
+            Aucune demande trouvée
+          </h5>
+
+          <p class="text-muted mb-0">
+            Aucune demande de crédit n'a été déposée pour le moment.
+          </p>
+
+        </div>
+
+      </div>
+
+    }
+
+  }
+
+
+  <!-- ===================================== -->
+  <!-- MODAL D'ACCEPTATION -->
+  <!-- ===================================== -->
+
+  @if (selectedAction === 'ACCEPTER' && selectedRequest) {
+
+    <div
+      class="modal d-block"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      style="background: rgba(30, 41, 59, 0.45);">
+
+      <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 rounded-4 shadow">
+
+          <div class="modal-body p-4 text-center">
+
+            <div class="mb-3">
+
+              <i
+                class="bi bi-check-circle text-success"
+                style="font-size: 3rem;">
+              </i>
+
+            </div>
+
+
+            <h5 class="fw-semibold mb-2">
+              Confirmer l'acceptation
+            </h5>
+
+            <p class="text-muted mb-4">
+              Voulez-vous vraiment accepter cette demande de crédit ?
+            </p>
+
+
+            <!-- Informations de la demande -->
+            <div class="bg-light rounded-3 p-3 text-start mb-4">
+
+              <div class="d-flex justify-content-between mb-2">
+
+                <span class="text-muted">Référence</span>
+
+                <strong>
+                  {{ selectedRequest.reference }}
+                </strong>
+
+              </div>
+
+
+              <div class="d-flex justify-content-between mb-2">
+
+                <span class="text-muted">Montant</span>
+
+                <strong>
+                  {{ selectedRequest.amount | number:'1.0-2' }} DH
+                </strong>
+
+              </div>
+
+
+              <div class="d-flex justify-content-between">
+
+                <span class="text-muted">Durée</span>
+
+                <strong>
+                  {{ selectedRequest.duration }} mois
+                </strong>
+
+              </div>
+
+            </div>
+
+
+            <!-- Boutons -->
+            <div class="d-flex justify-content-center gap-2">
+
+              <button
+                class="btn btn-light border rounded-3 px-4"
+                (click)="closeModal()"
+                [disabled]="processingReference !== null">
+
+                Annuler
+
+              </button>
+
+
+              <button
+                class="btn btn-success rounded-3 px-4"
+                (click)="acceptRequest()"
+                [disabled]="processingReference !== null">
+
+                @if (processingReference === selectedRequest.reference) {
+
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+
+                }
+
+                Confirmer l'acceptation
+
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+
+  <!-- ===================================== -->
+  <!-- MODAL DE REFUS -->
+  <!-- ===================================== -->
+
+  @if (selectedAction === 'REFUSER' && selectedRequest) {
+
+    <div
+      class="modal d-block"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      style="background: rgba(30, 41, 59, 0.45);">
+
+      <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 rounded-4 shadow">
+
+          <div class="modal-body p-4">
+
+
+            <div class="text-center mb-3">
+
+              <i
+                class="bi bi-x-circle text-danger"
+                style="font-size: 3rem;">
+              </i>
+
+              <h5 class="fw-semibold mt-3 mb-2">
+                Refuser la demande
+              </h5>
+
+              <p class="text-muted small">
+                Veuillez préciser le motif du refus.
+              </p>
+
+            </div>
+
+
+            <!-- Référence -->
+            <div class="bg-light rounded-3 p-3 mb-3">
+
+              <span class="text-muted small">
+                Référence
+              </span>
+
+              <div class="fw-semibold">
+                {{ selectedRequest.reference }}
+              </div>
+
+            </div>
+
+
+            <!-- Motif -->
+            <div class="mb-4">
+
+              <label class="form-label fw-medium">
+                Motif du refus
+              </label>
+
+              <textarea
+                class="form-control rounded-3"
+                rows="3"
+                [(ngModel)]="refusalMotif"
+                placeholder="Expliquez la raison du refus...">
+              </textarea>
+
+            </div>
+
+
+            <!-- Boutons -->
+            <div class="d-flex justify-content-end gap-2">
+
+              <button
+                class="btn btn-light border rounded-3 px-4"
+                (click)="closeModal()"
+                [disabled]="processingReference !== null">
+
+                Annuler
+
+              </button>
+
+
+              <button
+                class="btn btn-danger rounded-3 px-4"
+                (click)="refuseRequest()"
+                [disabled]="!refusalMotif.trim() || processingReference !== null">
+
+                @if (processingReference === selectedRequest.reference) {
+
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+
+                }
+
+                Confirmer le refus
+
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>

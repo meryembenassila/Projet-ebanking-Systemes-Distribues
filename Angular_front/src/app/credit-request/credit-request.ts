@@ -1,5 +1,5 @@
 
-import { Component } from '@angular/core';
+import {ChangeDetectorRef, Component} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {FormBuilder, FormGroup, Validators,ReactiveFormsModule } from "@angular/forms";
 import { CreditService } from "../services/credit";
@@ -32,7 +32,8 @@ export class CreditRequestComponent  {
 
   constructor(
     private fb: FormBuilder,
-    private creditService: CreditService
+    private creditService: CreditService,
+    private cdr: ChangeDetectorRef
   ) {
 
     this.creditForm = this.fb.group({
@@ -92,6 +93,7 @@ export class CreditRequestComponent  {
         this.loading = false;
         this.showConfirmation = false;
         this.creditForm.reset();
+        this.cdr.detectChanges();
       },
 
       error: (error) => {
