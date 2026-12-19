@@ -1,0 +1,40 @@
+<div class="container mt-5">
+  <div class="card shadow-sm mx-auto" style="max-width: 550px;">
+    <div class="card-body text-center p-4">
+
+      <h3 class="mb-3">Associer mon compte Telegram</h3>
+
+      <p class="text-muted">
+        Associez votre compte Telegram à votre compte E-Bank
+        pour effectuer vos demandes de crédit via notre assistant.
+      </p>
+
+      <button
+        class="btn btn-primary"
+        (click)="generateLink()"
+        [disabled]="loading">
+
+        {{ loading ? 'Génération...' : 'Générer le lien d’association' }}
+
+      </button>
+
+      <div *ngIf="telegramUrl" class="mt-4">
+        <p class="text-success">
+          Votre lien a été généré avec succès !
+        </p>
+
+        <a
+          [href]="telegramUrl"
+          target="_blank"
+          class="btn btn-success">
+          Ouvrir Telegram
+        </a>
+      </div>
+
+      <div *ngIf="errorMessage" class="alert alert-danger mt-3">
+        {{ errorMessage }}
+      </div>
+
+    </div>
+  </div>
+</div>

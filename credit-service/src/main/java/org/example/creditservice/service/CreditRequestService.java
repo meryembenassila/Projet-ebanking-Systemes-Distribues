@@ -3,10 +3,12 @@ package org.example.creditservice.service;
 
 import lombok.AllArgsConstructor;
 import org.example.creditservice.entités.CreditRequest;
+import org.example.creditservice.entités.TelegramAccount;
 import org.example.creditservice.enums.CreditChannel;
 import org.example.creditservice.enums.CreditStatus;
 import org.example.creditservice.model.Client;
 import org.example.creditservice.repositories.CreditRequestRepository;
+import org.example.creditservice.repositories.TelegramAccountRepository;
 import org.example.creditservice.resclients.CustomerRestClient;
 
 
@@ -28,6 +30,7 @@ public class CreditRequestService {
 
     private CreditRequestRepository creditRequestRepository;
     private CustomerRestClient customerRestClient;
+    private TelegramAccountRepository telegramAccountRepository;
 
 
 
@@ -268,5 +271,31 @@ public class CreditRequestService {
         );
 
         return statistics;
+    }
+
+
+    //telegram
+    public CreditRequest createTelegramCreditRequest(
+            BigDecimal amount,
+            Integer duration,
+            String telegramUserId) {
+
+        TelegramAccount account =
+                telegramAccountRepository
+                        .findByTelegramUserId(telegramUserId)
+                        .orElseThrow(() ->
+                                new RuntimeException(
+                                        "Compte Telegram non associé"
+                                )
+                        );
+
+        String clientId = account.getClientId();
+
+        return createCreditRequest(
+                amount,
+                duration,
+                clientId,
+                CreditChannel.TELEGRAM
+        );
     }
 }
