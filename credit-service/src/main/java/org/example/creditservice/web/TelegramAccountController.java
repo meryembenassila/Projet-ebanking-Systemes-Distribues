@@ -9,6 +9,7 @@ import org.example.creditservice.model.TelegramLinkRequest;
 import org.example.creditservice.service.CreditRequestService;
 import org.example.creditservice.service.TelegramAccountService;
 import org.example.creditservice.service.TelegramLinkTokenService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -64,7 +65,7 @@ public class TelegramAccountController {
                 request.getTelegramUserId()
         );
     }
-
+    @PreAuthorize("hasRole('CLIENT')")
     @PostMapping("/create")
     public CreditRequest createCreditRequest(
             @RequestBody TelegramCreditRequest request) {

@@ -7,6 +7,7 @@ import org.example.creditservice.enums.CreditChannel;
 import org.example.creditservice.enums.CreditStatus;
 import org.example.creditservice.service.CreditRequestService;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -22,6 +23,7 @@ public class CreditRequestRestController {
 
     private CreditRequestService creditRequestService;
 
+    @PreAuthorize("hasAuthority('CLIENT')")
     // Déposer une demande de crédit
     @PostMapping
     public CreditRequest createCreditRequest(
@@ -40,6 +42,8 @@ public class CreditRequestRestController {
         return creditRequestService.getAllCreditRequests();
     }
 
+
+    @PreAuthorize("hasAuthority('CLIENT')")
     // Récupérer les demandes d'un client
     @GetMapping("/client/{clientId}")
     public List<CreditRequest> getCreditRequestsByClientId(
@@ -56,6 +60,8 @@ public class CreditRequestRestController {
         return creditRequestService.getCreditRequestByReference(reference);
     }
 
+
+    @PreAuthorize("hasAuthority('CONSEILLER')")
     // Accepter ou refuser une demande
     @PutMapping("/{reference}/decision")
     public CreditRequest makeDecision(
@@ -67,6 +73,8 @@ public class CreditRequestRestController {
                 reference, status, motif);
     }
 
+
+    @PreAuthorize("hasAuthority('CONSEILLER')")
     // Tableau de bord conseiller
     @GetMapping("/dashboard")
     public Map<String, Object> getDashboardStatistics(
