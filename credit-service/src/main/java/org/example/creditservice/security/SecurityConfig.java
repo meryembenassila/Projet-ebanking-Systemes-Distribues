@@ -24,26 +24,20 @@ import java.util.Arrays;
 public class SecurityConfig {
 
     @Bean
-    // SecurityFilterChain intercepte la requete avant d'arriver au controller
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity, JwtAuthConverter jwtAuthConverter) throws Exception {
         return httpSecurity
                 .cors(Customizer.withDefaults())
-                .sessionManagement(sm->sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .csrf(csrf -> csrf.disable())
-                // .authorizeHttpRequests(ar->ar.requestMatchers("/api/**","/h2-console/**").permitAll())//Autoriser toutes les requêtes HTTP dont l'URL commence par /api/, sans exiger d'authentification.
-                .authorizeHttpRequests(ar->ar.requestMatchers("/h2-console/**").permitAll())
-
-                //.authorizeHttpRequests(ar -> ar.requestMatchers("/api/products/**").hasAuthority("ADMIN"))//protéger les endpoints qui commencent par /api/products/ en exigeant que l'utilisateur possède l'autorité ADMIN
-                //au lieu de cette instruction on a  utilser @preAthorize a chaque methode
-
-                .authorizeHttpRequests(ar->ar.anyRequest().authenticated())//Toutes les requêtes HTTP restantes doivent être effectuées par un utilisateur authentifié.
-                .headers(h->h.frameOptions(f->f.disable()))
-
-                // .oauth2ResourceServer(o2->o2.jwt(Customizer.withDefaults()))
-                //configure Spring Security comme Resource Server utilisant JWT avec la config par defaut
-
-                .oauth2ResourceServer(o2->o2.jwt(jt->jt.jwtAuthenticationConverter(jwtAuthConverter)))//!!!!! des anotations dasn app.propreties
-                //configure Spring Security comme Resource Server utilisant JWT en utilsant la  classe personnalisée JwtAuthConverter pour convertir le JWT en objet d'authentification.
+                .authorizeHttpRequests(ar -> ar
+                        .requestMatchers("/h2-console/**").permitAll()
+                        .requestMatchers("/mcp", "/mcp/**").permitAll()
+                        .requestMatchers("/.well-known/**").permitAll()
+                        .requestMatchers("/credits/telegram/**").permitAll()
+                        .anyRequest().authenticated()
+                )
+                .headers(h -> h.frameOptions(f -> f.disable()))
+                .oauth2ResourceServer(o2 -> o2.jwt(jt -> jt.jwtAuthenticationConverter(jwtAuthConverter)))
                 .build();
     }
 

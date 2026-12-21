@@ -9,7 +9,9 @@ import { DashboardConseiller } from './dashboard-conseiller/dashboard-conseiller
 
 import { ClientLayout } from './client-layout/client-layout';
 import { ConseillerLayout } from './conseiller-layout/conseiller-layout';
-import {TelegramLink} from './telegram-link/telegram-link';
+import { TelegramLink } from './telegram-link/telegram-link';
+
+import { AuthGuard } from './guards/auth-guard';
 
 export const routes: Routes = [
 
@@ -17,34 +19,14 @@ export const routes: Routes = [
   {
     path: 'client',
     component: ClientLayout,
+    canActivate: [AuthGuard],
+    data: { roles: ['CLIENT'] },
     children: [
-
-      {
-        path: 'credits/new',
-        component: CreditRequestComponent
-      },
-
-      {
-        path: 'my-requests',
-        component: MyRequests
-      },
-
-      {
-        path: 'bot',
-        component: BotUi
-      },
-      {
-        path: 'telegram',
-        component: TelegramLink
-      },
-
-
-      {
-        path: '',
-        redirectTo: 'credits/new',
-        pathMatch: 'full'
-      }
-
+      { path: 'credits/new', component: CreditRequestComponent },
+      { path: 'my-requests', component: MyRequests },
+      { path: 'bot', component: BotUi },
+      { path: 'telegram', component: TelegramLink },
+      { path: '', redirectTo: 'credits/new', pathMatch: 'full' }
     ]
   },
 
@@ -52,43 +34,19 @@ export const routes: Routes = [
   {
     path: 'conseiller',
     component: ConseillerLayout,
+    canActivate: [AuthGuard],
+    data: { roles: ['CONSEILLER'] },
     children: [
-
-      {
-        path: 'dashboard',
-        component: DashboardConseiller
-      },
-
-      {
-        path: 'requests',
-        component: AllRequests
-      },
-
-      {
-        path: 'accounts',
-        component: Accounts
-      },
-
-      {
-        path: '',
-        redirectTo: 'dashboard',
-        pathMatch: 'full'
-      }
-
+      { path: 'dashboard', component: DashboardConseiller },
+      { path: 'requests', component: AllRequests },
+      { path: 'accounts', component: Accounts },
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
   },
 
   // Route par défaut
-  {
-    path: '',
-    redirectTo: 'client',
-    pathMatch: 'full'
-  },
+  { path: '', redirectTo: 'client', pathMatch: 'full' },
 
   // Route inconnue
-  {
-    path: '**',
-    redirectTo: 'client'
-  }
-
+  { path: '**', redirectTo: 'client' }
 ];
