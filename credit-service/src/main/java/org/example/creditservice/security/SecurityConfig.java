@@ -33,7 +33,15 @@ public class SecurityConfig {
                         .requestMatchers("/h2-console/**").permitAll()
                         .requestMatchers("/mcp", "/mcp/**").permitAll()
                         .requestMatchers("/.well-known/**").permitAll()
-                        .requestMatchers("/credits/telegram/**").permitAll()
+                        .requestMatchers("/credits/telegram/complete-link").permitAll()
+                        .requestMatchers("/error").permitAll()
+                        // Swagger / OpenAPI
+                        .requestMatchers(
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/v3/api-docs/**",
+                                "/v3/api-docs"
+                        ).permitAll()
                         .anyRequest().authenticated()
                 )
                 .headers(h -> h.frameOptions(f -> f.disable()))

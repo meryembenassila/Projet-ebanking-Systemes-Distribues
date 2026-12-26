@@ -28,7 +28,7 @@ export class TelegramLink {
     this.errorMessage = '';
     this.telegramUrl = '';
 
-    this.telegramService.generateLinkToken(this.clientId)
+    this.telegramService.generateLinkToken()
       .subscribe({
 
         next: (response) => {

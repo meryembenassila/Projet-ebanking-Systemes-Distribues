@@ -17,11 +17,11 @@ export class TelegramService {
 
   constructor(private http: HttpClient) {}
 
-  generateLinkToken(clientId: string): Observable<TelegramLinkResponse> {
+  generateLinkToken(): Observable<TelegramLinkResponse> {
 
     return this.http.post<TelegramLinkResponse>(
       `${this.apiUrl}/link-token`,
-      { clientId }
+      {}
     );
   }
 }

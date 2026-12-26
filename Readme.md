@@ -1,122 +1,252 @@
 # Projet de systèmes distribués
 ![img_49.png](img_49.png)
 ## customer service
+**CREATION** :
+
 ![img.png](img.png)
+
 ![img_2.png](img_2.png)
 
+**API REST** :
+
+Les différentes API exposées par le Customer-Service :
+ 
 ![img_1.png](img_1.png)
-![img_3.png](img_3.png)
+
+**Tests des API avec Swagger**
+
+1. Récupération de tous les clients
+
 ![img_4.png](img_4.png)
-![img_5.png](img_5.png)
+
+2. Récupération d'un client par son ID
+tester l'api de recupéréer tous les customers
+
+   ![img_5.png](img_5.png)
+
 
 
 ## ebank service
 
+## EBank-Service
+
+**API REST :**
+
+Les différentes API exposées par le EBank-Service :
+
 ![img_6.png](img_6.png)
-![img_7.png](img_7.png)
+
+**Tests des API avec Swagger UI :**
+
+1. Récupération de tous les comptes bancaires :
+
 ![img_8.png](img_8.png)
+
+2. Récupération d'un compte bancaire par son ID :
+
 ![img_9.png](img_9.png)
-
-## gateway service
-![img_10.png](img_10.png)
-![img_11.png](img_11.png)
-![img_12.png](img_12.png)
-![img_13.png](img_13.png)
-
 
 ## discovery service
 
+**CREATION** :
 ![img_14.png](img_14.png)
 
 ![img_15.png](img_15.png)
 
 ![img_16.png](img_16.png)
 
-![img_18.png](img_18.png)
+**Découverte des microservices :**
+
+Vérification de l'enregistrement des microservices auprès du serveur Eureka :
+
 ![img_17.png](img_17.png)
 
-## Communication entre les service :OpenFeign
+## Gateway-Service
+
+**CREATION :**
+
+![img_10.png](img_10.png)
+
+**Configuration statique des routes :**
+
+![img_11.png](img_11.png)
+
+**Configuration dynamique des routes :**
+
+![img_21.png](img_21.png)
+
+**Tests du routage des API à travers l'API Gateway :**
+
+1. Accès à une API du EBank-Service via la Gateway :
+
+![img_12.png](img_12.png)
+
+2. Accès à une API du Customer-Service via la Gateway :
+
+![img_13.png](img_13.png)
+
+
+
+
+## Communication entre EBank-Service et Customer-Service avec OpenFeign
+
+**Configuration et implémentation de la communication avec OpenFeign :**
+
 ![img_19.png](img_19.png)
 
 ![img_24.png](img_24.png)
 
 ![img_28.png](img_28.png)
 
+**Test de la communication entre les deux microservices :**
+
 ![img_25.png](img_25.png)
 
 ![img_26.png](img_26.png)
-### configuration de gateway de maniere dynamique 
 
-![img_21.png](img_21.png)
-![img_22.png](img_22.png)
-![img_23.png](img_23.png)
 
-### gestion e tolerance au panne 
+### Gestion de la tolérance aux pannes avec Resilience4J (Circuit Breaker)
+
+**Configuration et implémentation du Circuit Breaker :**
 
 ![img_27.png](img_27.png)
+
 ![img_30.png](img_30.png)
+
+**Test de la tolérance aux pannes :**
+
 ![img_31.png](img_31.png)
 
-## ChatBot service 
+
+## Chatbot-Service
+
+**CREATION :**
 
 ![img_33.png](img_33.png)
+
+
+**Test du Chatbot  depuis le navigateur :**
+
 ![img_32.png](img_32.png)
 
-### test avec swagger 
+**Test du Chatbot avec Swagger UI :**
 
 ![img_34.png](img_34.png)
 
-### ajouter une memoire  au llm 
+**Ajout d'une mémoire au LLM :**
+
 ![img_35.png](img_35.png)
 
-### MCP (Client - Server )
+
+### Intégration MCP (Client - Server)
+
+**Configuration du MCP  :**
+
 ![img_38.png](img_38.png)
 
 ![img_36.png](img_36.png)
+
 ![img_41.png](img_41.png)
-- exposer tolls de customer service 
+
+
+**Exposition des  Tools du Customer-Service :**
+
 ![img_37.png](img_37.png)
+
+**Test des Tools avec Swagger UI :**
 
 ![img_39.png](img_39.png)
+
+**Test des Tools depuis le navigateur :**
+
 ![img_43.png](img_43.png)
 
-- exposer tolls de ebank service 
+
+**Exposition des Tools du EBank-Service :**
+
 ![img_37.png](img_37.png)
+
+**Test des Tools  avec Swagger UI :**
+
 ![img_40.png](img_40.png)
+
 ![img_42.png](img_42.png)
 
-### discord 
+### Intégration avec Discord
+
+**Configuration du Bot Discord :**
 
 ![img_47.png](img_47.png)
+
+**Test du Chatbot avec Discord :**
 
 ![img_46.png](img_46.png)
 
 ![img_45.png](img_45.png)
 
 
-### telegram 
+### Intégration avec Telegram
+
+**Configuration du Bot Telegram :**
 
 ![img_51.png](img_51.png)
 
+**Test du Chatbot avec Telegram :**
+
 ![img_50.png](img_50.png)
 
-## Angular
 
-### page accounts
-![img_56.png](img_56.png)
-### page bot
-![img_53.png](img_53.png)
-![img_54.png](img_54.png)
-![img_55.png](img_55.png)
+## Credit-Service
 
-## credit service
+**API REST :**
+
+Les différentes API exposées par le Credit-Service :
+
+| Méthode HTTP | Endpoint | Description |
+|---|---|---|
+| PUT | `/api/credits/{reference}/decision` | Accepter ou refuser une demande de crédit en précisant le motif de décision. |
+| GET | `/api/credits` | Récupérer toutes les demandes de crédit. |
+| POST | `/api/credits` | Créer une nouvelle demande de crédit. |
+| GET | `/api/credits/{reference}` | Récupérer une demande de crédit par sa référence. |
+| GET | `/api/credits/me` | Récupérer les demandes du client connecté. |
+| GET | `/api/credits/dashboard` | Consulter les statistiques des demandes de crédit et le délai moyen de traitement. |
+
+**Documentation et tests des API avec Swagger UI :**
+
 ![img_57.png](img_57.png)
 
-| Méthode HTTP | Endpoint | Paramètres | Description |
-|---|---|---|---|
-| `POST` | `/api/credits` | `amount`, `duration`, `clientId`, `channel` | Créer une nouvelle demande de crédit avec le statut initial `EN_ATTENTE`. |
-| `GET` | `/api/credits` | Aucun | Récupérer la liste de toutes les demandes de crédit. |
-| `GET` | `/api/credits/client/{clientId}` | `clientId` | Récupérer toutes les demandes de crédit d'un client spécifique. |
-| `GET` | `/api/credits/{reference}` | `reference` | Récupérer les détails d'une demande à partir de sa référence unique. |
-| `PUT` | `/api/credits/{reference}/decision` | `reference`, `status`, `motif` | Accepter ou refuser une demande de crédit en enregistrant le motif et la date de décision. |
+
+
+## Angular 
+
+authentification avec keyklock
+
+![img_58.png](img_58.png)
+
+espace client 
+
+page de  nouvelle demande 
+créer une nouvelle demande 
+![img_59.png](img_59.png)
+![img_60.png](img_60.png)
+confirmation 
+![img_61.png](img_61.png)
+
+page mes demandes 
+![img_62.png](img_62.png)
+
+page assistant web 
+
+![img_63.png](img_63.png)
+
+page association telegram 
+
+![img_64.png](img_64.png)
+
+![img_65.png](img_65.png)
+
+
+
+espace conseiller
+
 

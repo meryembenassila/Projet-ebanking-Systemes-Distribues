@@ -11,4 +11,6 @@ public interface CustomerRestClient {
 
     @GetMapping("/customers/{id}")
     Client getClientById(@PathVariable("id") String id);
+    @GetMapping("/customers/me")
+    Client me();
 }

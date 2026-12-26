@@ -7,36 +7,35 @@ import {
 import { KeycloakAuthGuard, KeycloakService } from 'keycloak-angular';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthGuard extends KeycloakAuthGuard {
   constructor(
     protected override readonly router: Router,
-    protected readonly keycloak: KeycloakService
+    protected readonly keycloak: KeycloakService,
   ) {
     super(router, keycloak);
   }
 
-  public async isAccessAllowed(
-    route: ActivatedRouteSnapshot,
-    state: RouterStateSnapshot
-  ) {
-    // Force the user to log in if currently unauthenticated.
+  public async isAccessAllowed(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
     if (!this.authenticated) {
       await this.keycloak.login({
-        redirectUri: window.location.origin + state.url
+        redirectUri: window.location.origin + state.url,
       });
+      return false;
     }
 
-    // Get the roles required from the route.
-    const requiredRoles = route.data['roles'];
+    // route par défaut : orienter selon le rôle
+    if (route.data['redirectByRole']) {
+      return this.router.parseUrl(this.roles.includes('CONSEILLER') ? '/conseiller' : '/client');
+    }
 
-    // Allow the user to proceed if no additional roles are required to access the route.
+    const requiredRoles = route.data['roles'];
     if (!Array.isArray(requiredRoles) || requiredRoles.length === 0) {
       return true;
     }
 
-    // Allow the user to proceed if all the required roles are present.
-    return requiredRoles.every((role) => this.roles.includes(role));
+    // mauvais espace : retour vers '/', qui redirige selon le rôle
+    return requiredRoles.every((role) => this.roles.includes(role)) || this.router.parseUrl('/');
   }
 }

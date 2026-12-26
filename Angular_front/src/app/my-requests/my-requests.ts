@@ -20,8 +20,6 @@ export class MyRequests implements OnInit {
   loading = false;
   errorMessage = '';
 
-  // Identifiant temporaire en attendant Keycloak
-  clientId = '1';
 
   constructor(
     private creditService: CreditService,
@@ -42,7 +40,7 @@ export class MyRequests implements OnInit {
     console.log('Début');
 
     this.creditService
-      .getCreditRequestsByClientId(this.clientId)
+      .getMyRequests()
       .subscribe({
 
         next: (data) => {

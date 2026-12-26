@@ -8,83 +8,36 @@ import { Observable } from "rxjs";
   providedIn: 'root',
 })
 export class CreditService {
-
-
   private apiUrl = 'http://localhost:8088/api/credits';
 
   constructor(private http: HttpClient) {}
 
-  createCreditRequest(
-    amount: number,
-    duration: number,
-    clientId: string,
-    channel: string
-  ): Observable<CreditRequest> {
-
-    const params = new HttpParams()
-      .set('amount', amount.toString())
-      .set('duration', duration.toString())
-      .set('clientId', clientId)
-      .set('channel', channel);
-
-    return this.http.post<CreditRequest>(
-      this.apiUrl,
-      null,
-      { params }
-    );
+  createCreditRequest(amount: number, duration: number): Observable<CreditRequest> {
+    const params = new HttpParams().set('amount', amount).set('duration', duration);
+    return this.http.post<CreditRequest>(this.apiUrl, null, { params });
   }
 
-
-// Récupérer les demandes d'un client
-  getCreditRequestsByClientId(
-    clientId: string
-  ): Observable<CreditRequest[]> {
-
-    return this.http.get<CreditRequest[]>(
-      `${this.apiUrl}/client/${clientId}`
-    );
-
+  getMyRequests(): Observable<CreditRequest[]> {
+    return this.http.get<CreditRequest[]>(`${this.apiUrl}/me`);
   }
 
   getAllCreditRequests(): Observable<CreditRequest[]> {
     return this.http.get<CreditRequest[]>(this.apiUrl);
   }
 
-  makeDecision(
-    reference: string,
-    status: string,
-    motif: string
-  ): Observable<CreditRequest> {
+  makeDecision(reference: string, status: string, motif: string): Observable<CreditRequest> {
+    const params = new HttpParams().set('status', status).set('motif', motif);
 
-    const params = new HttpParams()
-      .set('status', status)
-      .set('motif', motif);
-
-    return this.http.put<CreditRequest>(
-      `${this.apiUrl}/${reference}/decision`,
-      null,
-      { params }
-    );
+    return this.http.put<CreditRequest>(`${this.apiUrl}/${reference}/decision`, null, { params });
   }
 
-
-  getDashboardStatistics(
-    startDate?: string,
-    endDate?: string
-  ): Observable<DashboardStatistics> {
-
+  getDashboardStatistics(startDate?: string, endDate?: string): Observable<DashboardStatistics> {
     let params = new HttpParams();
 
     if (startDate && endDate) {
-      params = params
-        .set('startDate', startDate)
-        .set('endDate', endDate);
+      params = params.set('startDate', startDate).set('endDate', endDate);
     }
 
-    return this.http.get<DashboardStatistics>(
-      `${this.apiUrl}/dashboard`,
-      { params }
-    );
+    return this.http.get<DashboardStatistics>(`${this.apiUrl}/dashboard`, { params });
   }
-
 }

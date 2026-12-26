@@ -1,0 +1,178 @@
+<div class="container py-5">
+
+  <!-- En-tête -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-5">
+    <div>
+      <h3 class="fw-semibold text-primary mb-2">Mes notifications</h3>
+      <p class="text-muted mb-0">Retrouvez les mises à jour de vos demandes de crédit.</p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <button
+        type="button"
+        class="btn btn-outline-secondary px-4 py-2 rounded-3"
+        (click)="loadNotifications()"
+        [disabled]="loading">
+        <i class="bi bi-arrow-clockwise me-2"></i>Actualiser
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-primary px-4 py-2 rounded-3"
+        (click)="markAllAsRead()"
+        [disabled]="unreadCount === 0 || saving">
+        <i class="bi bi-check2-all me-2"></i>Tout marquer comme lu
+      </button>
+    </div>
+  </div>
+
+  @if (errorMessage) {
+    <div class="alert alert-light border rounded-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span class="text-danger">{{ errorMessage }}</span>
+      <button type="button" class="btn btn-outline-secondary btn-sm rounded-3" (click)="loadNotifications()">
+        Réessayer
+      </button>
+    </div>
+  }
+
+  @if (successMessage) {
+    <div class="alert alert-success border-0 rounded-3">{{ successMessage }}</div>
+  }
+
+  @if (loading) {
+
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-body text-center py-5">
+        <div class="spinner-border spinner-border-sm text-primary"></div>
+        <p class="text-muted mt-3 mb-0">Chargement de vos notifications...</p>
+      </div>
+    </div>
+
+  } @else if (notifications.length > 0) {
+
+    <!-- Compteurs -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-4">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+          <div class="card-body p-4">
+            <p class="text-muted small mb-2">Total des notifications</p>
+            <h3 class="fw-semibold text-primary mb-0">{{ notifications.length }}</h3>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-4">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+          <div class="card-body p-4">
+            <p class="text-muted small mb-2">Non lues</p>
+            <h3 class="fw-semibold mb-0">{{ unreadCount }}</h3>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-4">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+          <div class="card-body p-4">
+            <p class="text-muted small mb-2">Lues</p>
+            <h3 class="fw-semibold mb-0">{{ notifications.length - unreadCount }}</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tableau -->
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-body p-0">
+
+        <div class="d-flex justify-content-between align-items-center gap-3 p-4">
+          <div>
+            <h5 class="fw-semibold text-primary mb-1">Historique des notifications</h5>
+            <p class="text-muted small mb-0">Les plus récentes apparaissent en premier.</p>
+          </div>
+          <span class="badge bg-light text-secondary border rounded-pill px-3 py-2">
+            {{ notifications.length }} notification(s)
+          </span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+            <tr>
+              <th class="ps-4 py-3 small fw-medium">Notification</th>
+              <th class="py-3 small fw-medium">Référence</th>
+              <th class="py-3 small fw-medium">Date</th>
+              <th class="py-3 small fw-medium">Statut</th>
+              <th class="pe-4 py-3 small fw-medium text-end">Action</th>
+            </tr>
+            </thead>
+
+            <tbody>
+              @for (notification of notifications; track notification.id) {
+                <tr>
+                  <td class="ps-4 py-3">
+                    <div class="d-flex align-items-start gap-3">
+                      <i
+                        class="bi fs-5"
+                        [ngClass]="notification.type === 'ACCEPTEE' ? 'bi-check-circle-fill text-success'
+                          : notification.type === 'REFUSEE' ? 'bi-x-circle-fill text-danger'
+                          : 'bi-bell-fill text-primary'">
+                      </i>
+                      <div>
+                        <div [class.fw-semibold]="!notification.read">{{ notification.title }}</div>
+                        <div class="text-muted small">{{ notification.message }}</div>
+                      </div>
+                    </div>
+                  </td>
+
+                  <td class="py-3 text-nowrap">
+                    <span class="fw-medium text-primary">{{ notification.reference }}</span>
+                  </td>
+
+                  <td class="py-3 text-muted text-nowrap">
+                    {{ notification.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                  </td>
+
+                  <td class="py-3">
+                    <span
+                      class="badge rounded-pill px-3 py-2"
+                      [ngClass]="notification.read ? 'bg-light text-secondary border' : 'bg-primary-subtle text-primary-emphasis'">
+                      {{ notification.read ? 'Lue' : 'Non lue' }}
+                    </span>
+                  </td>
+
+                  <td class="pe-4 py-3 text-end text-nowrap">
+                    @if (!notification.read) {
+                      <button
+                        type="button"
+                        class="btn btn-outline-secondary btn-sm rounded-3"
+                        (click)="markAsRead(notification)"
+                        [disabled]="saving">
+                        Marquer comme lue
+                      </button>
+                    } @else {
+                      <span class="text-muted">-</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  } @else if (!errorMessage) {
+
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-body text-center py-5 px-4">
+        <div class="mb-3">
+          <i class="bi bi-bell text-primary" style="font-size: 2.5rem;"></i>
+        </div>
+        <h5 class="fw-semibold mb-2">Aucune notification pour le moment</h5>
+        <p class="text-muted mb-0">Les décisions concernant vos crédits apparaîtront ici.</p>
+      </div>
+    </div>
+
+  }
+
+</div>

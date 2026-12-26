@@ -6,6 +6,7 @@ import org.example.creditservice.entités.CreditRequest;
 import org.example.creditservice.entités.TelegramAccount;
 import org.example.creditservice.enums.CreditChannel;
 import org.example.creditservice.enums.CreditStatus;
+import org.example.creditservice.events.CreditEventPublisher;
 import org.example.creditservice.model.Client;
 import org.example.creditservice.repositories.CreditRequestRepository;
 import org.example.creditservice.repositories.TelegramAccountRepository;
@@ -31,6 +32,7 @@ public class CreditRequestService {
     private CreditRequestRepository creditRequestRepository;
     private CustomerRestClient customerRestClient;
     private TelegramAccountRepository telegramAccountRepository;
+    private CreditEventPublisher creditEventPublisher;
 
 
 
@@ -61,7 +63,7 @@ public class CreditRequestService {
                 .clientId(clientId)
                 .channel(channel)
                 .build();
-
+        creditEventPublisher.publishCreated(creditRequestRepository.save(creditRequest));
         return creditRequestRepository.save(creditRequest);
     }
 
@@ -145,7 +147,7 @@ public class CreditRequestService {
         request.setStatus(status);
         request.setMotif(motif);
         request.setDecisionDate(LocalDateTime.now());
-
+        creditEventPublisher.publishDecision(creditRequestRepository.save(request));
         return creditRequestRepository.save(request);
     }
 

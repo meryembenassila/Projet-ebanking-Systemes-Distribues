@@ -12,9 +12,9 @@ import { ConseillerLayout } from './conseiller-layout/conseiller-layout';
 import { TelegramLink } from './telegram-link/telegram-link';
 
 import { AuthGuard } from './guards/auth-guard';
+import { NotificationListComponent } from './notifications/components/notification-list/notification-list';
 
 export const routes: Routes = [
-
   // Espace Client
   {
     path: 'client',
@@ -26,8 +26,9 @@ export const routes: Routes = [
       { path: 'my-requests', component: MyRequests },
       { path: 'bot', component: BotUi },
       { path: 'telegram', component: TelegramLink },
-      { path: '', redirectTo: 'credits/new', pathMatch: 'full' }
-    ]
+      { path: 'notifications', component: NotificationListComponent },
+      { path: '', redirectTo: 'credits/new', pathMatch: 'full' },
+    ],
   },
 
   // Espace Conseiller
@@ -40,13 +41,19 @@ export const routes: Routes = [
       { path: 'dashboard', component: DashboardConseiller },
       { path: 'requests', component: AllRequests },
       { path: 'accounts', component: Accounts },
-      { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
-    ]
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+    ],
   },
 
-  // Route par défaut
-  { path: '', redirectTo: 'client', pathMatch: 'full' },
+  // Route par défaut : AuthGuard redirige selon le rôle
+  {
+    path: '',
+    pathMatch: 'full',
+    canActivate: [AuthGuard],
+    data: { redirectByRole: true },
+    children: [],
+  },
 
   // Route inconnue
-  { path: '**', redirectTo: 'client' }
+  { path: '**', redirectTo: '' },
 ];

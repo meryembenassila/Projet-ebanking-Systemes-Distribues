@@ -1,6 +1,9 @@
 
 package org.example.creditservice.web;
-
+import org.example.creditservice.repositories.CreditRequestRepository;
+import org.example.creditservice.resclients.CustomerRestClient;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import lombok.AllArgsConstructor;
 import org.example.creditservice.entités.CreditRequest;
 import org.example.creditservice.enums.CreditChannel;
@@ -9,87 +12,70 @@ import org.example.creditservice.service.CreditRequestService;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
-
 @RestController
 @RequestMapping("/api/credits")
 @AllArgsConstructor
-@CrossOrigin("*")
 public class CreditRequestRestController {
-
     private CreditRequestService creditRequestService;
+    private CreditRequestRepository creditRequestRepository;
+    private CustomerRestClient customerRestClient;
 
-    @PreAuthorize("hasAuthority('CLIENT')")
-    // Déposer une demande de crédit
-    @PostMapping
-    public CreditRequest createCreditRequest(
-            @RequestParam BigDecimal amount,
-            @RequestParam Integer duration,
-            @RequestParam String clientId,
-            @RequestParam CreditChannel channel) {
-
-        return creditRequestService.createCreditRequest(
-                amount, duration, clientId, channel);
+    private String currentClientId() {
+        return customerRestClient.me().getId().toString();
     }
 
-    // Récupérer toutes les demandes
+    @PreAuthorize("hasAuthority('CLIENT')")
+    @PostMapping
+    public CreditRequest create(@RequestParam BigDecimal amount,
+                                @RequestParam Integer duration) {
+        return creditRequestService.createCreditRequest(
+                amount, duration, currentClientId(), CreditChannel.ANGULAR);
+    }
+
+    @PreAuthorize("hasAuthority('CLIENT')")
+    @GetMapping("/me")
+    public List<CreditRequest> myRequests() {
+        return creditRequestRepository.findByClientId(currentClientId());
+    }
+
+    @PreAuthorize("hasAuthority('CONSEILLER')")
     @GetMapping
-    public List<CreditRequest> getAllCreditRequests() {
+    public List<CreditRequest> all() {
         return creditRequestService.getAllCreditRequests();
     }
 
-
-    @PreAuthorize("hasAuthority('CLIENT')")
-    // Récupérer les demandes d'un client
-    @GetMapping("/client/{clientId}")
-    public List<CreditRequest> getCreditRequestsByClientId(
-            @PathVariable String clientId) {
-
-        return creditRequestService.getCreditRequestsByClientId(clientId);
-    }
-
-    // Récupérer une demande par sa référence
+    @PreAuthorize("hasAnyAuthority('CLIENT','CONSEILLER')")
     @GetMapping("/{reference}")
-    public CreditRequest getCreditRequestByReference(
-            @PathVariable String reference) {
-
-        return creditRequestService.getCreditRequestByReference(reference);
+    public CreditRequest byReference(@PathVariable String reference,
+                                     Authentication auth) {
+        CreditRequest request = creditRequestService.getCreditRequestByReference(reference);
+        boolean conseiller = auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("CONSEILLER"));
+        if (!conseiller && !request.getClientId().equals(currentClientId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        return request;
     }
 
-
     @PreAuthorize("hasAuthority('CONSEILLER')")
-    // Accepter ou refuser une demande
     @PutMapping("/{reference}/decision")
-    public CreditRequest makeDecision(
-            @PathVariable String reference,
-            @RequestParam CreditStatus status,
-            @RequestParam String motif) {
-
-        return creditRequestService.makeDecision(
-                reference, status, motif);
+    public CreditRequest decide(@PathVariable String reference,
+                                @RequestParam CreditStatus status,
+                                @RequestParam String motif) {
+        return creditRequestService.makeDecision(reference, status, motif);
     }
 
-
     @PreAuthorize("hasAuthority('CONSEILLER')")
-    // Tableau de bord conseiller
     @GetMapping("/dashboard")
-    public Map<String, Object> getDashboardStatistics(
-
-            @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-            LocalDate startDate,
-
-            @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-            LocalDate endDate) {
-
-        return creditRequestService.getDashboardStatistics(
-                startDate,
-                endDate
-        );
+    public Map<String, Object> dashboard(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
+        return creditRequestService.getDashboardStatistics(startDate, endDate);
     }
 }

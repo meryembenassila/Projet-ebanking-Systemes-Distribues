@@ -26,9 +26,6 @@ export class CreditRequestComponent  {
   creditResponse?: CreditRequest;
   errorMessage = '';
 
-  // Identifiant fictif pour les premiers tests.
-  // Il sera remplacé par l'identité du client connecté avec Keycloak.
-  clientId = '1';
 
   constructor(
     private fb: FormBuilder,
@@ -83,9 +80,7 @@ export class CreditRequestComponent  {
 
     this.creditService.createCreditRequest(
       amount,
-      duration,
-      this.clientId,
-      'ANGULAR'
+      duration
     ).subscribe({
 
       next: (response) => {

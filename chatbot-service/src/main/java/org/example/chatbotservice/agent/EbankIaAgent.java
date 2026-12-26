@@ -72,6 +72,7 @@ public class EbankIaAgent {
     public Flux<String> chatStream(String conversationId, String query) {
         return chatClient.prompt()
                 .user(query)
+
                 .options(OpenAiChatOptions.builder()
                         .extraBody(Map.of("include_reasoning", false)))
                 .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, conversationId))
@@ -85,6 +86,7 @@ public class EbankIaAgent {
                 .system(s -> s.text(TELEGRAM_PROMPT)
                         .param("telegramUserId", telegramUserId))
                 .user(query)
+                .toolContext(Map.of("telegramUserId", telegramUserId))
                 .options(OpenAiChatOptions.builder()
                         .extraBody(Map.of("include_reasoning", false)))
                 .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, "tg-" + telegramUserId))
