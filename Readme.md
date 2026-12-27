@@ -23,7 +23,6 @@ Les différentes API exposées par le Customer-Service :
 ![img_4.png](img_4.png)
 
 2. Récupération d'un client par son ID
-tester l'api de recupéréer tous les customers
 
    ![img_5.png](img_5.png)
 
