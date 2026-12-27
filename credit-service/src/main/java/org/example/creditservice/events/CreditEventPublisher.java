@@ -73,11 +73,10 @@ public class CreditEventPublisher {
                             exception
                     );
                 } else {
-                    log.info(
-                            "Événement publié : {} dans {}",
-                            event.eventId(),
-                            topic
-                    );
+                    log.info("Événement publié | topic={} | clé={} | partition={} | offset={} | {}",
+                            topic,
+                            event.reference(),
+                            json);
                 }
             });
 

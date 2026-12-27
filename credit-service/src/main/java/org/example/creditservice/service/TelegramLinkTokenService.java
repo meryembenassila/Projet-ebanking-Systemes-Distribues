@@ -44,10 +44,14 @@ public class TelegramLinkTokenService {
                 .orElseThrow(() -> new RuntimeException(
                         "Token invalide"));
 
-        // 2. Vérifier si le token a déjà été utilisé
+        // 2. Token déjà utilisé : accepté seulement pour le même Telegram et le même client
         if (linkToken.isUsed()) {
-            throw new RuntimeException(
-                    "Ce token a déjà été utilisé");
+            if (telegramAccountService.getClientIdByTelegramId(telegramUserId)
+                    .equals(linkToken.getClientId())) {
+                // l'association existe déjà : linkAccount la renvoie sans rien créer
+                return telegramAccountService.linkAccount(telegramUserId, linkToken.getClientId());
+            }
+            throw new RuntimeException("Ce token a déjà été utilisé");
         }
 
         // 3. Vérifier l'expiration

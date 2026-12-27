@@ -17,7 +17,7 @@ export class Accounts {
   public loadingService = inject(Loading);
 
   accounts$:Observable<AccountList> = this.http
-    .get<Account[]>('http://localhost:8888/EBANK-SERVICE/BankAccounts')
+    .get<Account[]>('http://localhost:8086/BankAccounts')
     .pipe(
       map(res => ({
         accounts: res,
